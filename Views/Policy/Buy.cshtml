@@ -1,0 +1,73 @@
+@model PolicyPro.Models.Policy
+@{ ViewData["Title"] = "Buy Policy"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-1">Buy @Model.Name</h5>
+                <p class="text-muted mb-4">Rate: @(Model.Rate * 100)% per year</p>
+
+                <form id="buyPolicyForm" method="post" action="/Policy/Buy">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="PolicyID" value="@Model.PolicyID" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Sum Insured (Rs.)</label>
+                        <input type="number" id="sumInsured" name="SumInsured"
+                               class="form-control form-control-lg"
+                               min="@Model.MinSumInsured" max="@Model.MaxSumInsured"
+                               placeholder="@Model.MinSumInsured.ToString("N0")" required />
+                        <div class="form-text">
+                            Range: Rs. @Model.MinSumInsured.ToString("N0") – Rs. @Model.MaxSumInsured.ToString("N0")
+                        </div>
+                    </div>
+
+                    <!-- Real-time premium display (updated by jQuery AJAX) -->
+                    <div id="premiumDisplay" class="alert alert-info d-none mb-4">
+                        <div class="d-flex justify-content-between">
+                            <span>Annual Premium:</span>
+                            <strong id="annualPremium">–</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Monthly (approx):</span>
+                            <strong id="monthlyPremium">–</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-shield-check me-1"></i> Purchase Policy
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Real-time premium calculation using jQuery AJAX
+const policyId = @Model.PolicyID;
+let calcTimer;
+
+$('#sumInsured').on('input', function() {
+    clearTimeout(calcTimer);
+    const sumInsured = $(this).val();
+
+    if (!sumInsured || sumInsured <= 0) {
+        $('#premiumDisplay').addClass('d-none');
+        return;
+    }
+
+    // Debounce: wait 400ms after user stops typing
+    calcTimer = setTimeout(function() {
+        $.getJSON('/Policy/CalculatePremium', { policyId, sumInsured })
+            .done(function(data) {
+                $('#annualPremium').text('Rs. ' + data.annualPremium.toLocaleString('en-LK', {minimumFractionDigits: 2}));
+                $('#monthlyPremium').text('Rs. ' + data.monthlyPremium.toLocaleString('en-LK', {minimumFractionDigits: 2}));
+                $('#premiumDisplay').removeClass('d-none');
+            });
+    }, 400);
+});
+</script>
+}

@@ -1,0 +1,81 @@
+@model IEnumerable<PolicyPro.Models.Claim>
+@{ ViewData["Title"] = "Claims"; }
+
+<h4 class="fw-bold mb-4">Claims</h4>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3">Submit a New Claim</h6>
+
+                <form method="post" action="/Claim/Submit">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Policy</label>
+                        <select name="CPID" class="form-select" required>
+                            <option value="">-- Choose a policy --</option>
+                            @foreach (var policy in ViewBag.ActivePolicies)
+                            {
+                                <option value="@policy.CPID">@policy.Policy.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="Description" class="form-control" rows="3"
+                            placeholder="Describe the incident in detail..." required minlength="20"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Claim Amount (Rs.)</label>
+                        <input type="number" name="ClaimAmount" class="form-control"
+                               step="0.01" min="1" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Submit Claim
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">My Claims</h6>
+                @if (!Model.Any())
+                {
+                    <p class="text-muted">No claims submitted yet.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr><th>Policy</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in Model)
+                            {
+                                var badgeColor = claim.Status switch {
+                                    "Approved" => "success",
+                                    "Rejected" => "danger",
+                                    _ => "warning"
+                                };
+                                <tr>
+                                    <td class="small">@claim.CustomerPolicy.Policy.Name</td>
+                                    <td>Rs. @claim.ClaimAmount.ToString("N2")</td>
+                                    <td class="small">@claim.ClaimDate.ToString("dd MMM yyyy")</td>
+                                    <td><span class="badge bg-@badgeColor">@claim.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

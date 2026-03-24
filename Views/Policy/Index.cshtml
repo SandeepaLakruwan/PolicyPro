@@ -1,0 +1,51 @@
+@model IEnumerable<PolicyPro.Models.Policy>
+@{ ViewData["Title"] = "Available Policies"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Available Policies</h4>
+        <p class="text-muted">Choose the right coverage for you</p>
+    </div>
+    <a href="/Policy/MyPolicies" class="btn btn-outline-primary">
+        <i class="bi bi-list-check me-1"></i> My Policies
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var policy in Model)
+    {
+        var iconMap = new Dictionary<string, string> {
+            {"Vehicle", "bi-car-front"}, {"Life", "bi-heart-pulse"},
+            {"Health", "bi-hospital"}, {"Fire", "bi-fire"}
+        };
+        var colorMap = new Dictionary<string, string> {
+            {"Vehicle", "primary"}, {"Life", "success"},
+            {"Health", "info"}, {"Fire", "danger"}
+        };
+        var icon = iconMap.GetValueOrDefault(policy.PolicyType, "bi-shield");
+        var color = colorMap.GetValueOrDefault(policy.PolicyType, "secondary");
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="rounded-circle bg-@color bg-opacity-10 d-inline-flex p-3 mb-3">
+                        <i class="bi @icon text-@color fs-4"></i>
+                    </div>
+                    <h6 class="fw-semibold">@policy.Name</h6>
+                    <p class="text-muted small mb-3">@policy.Description</p>
+                    <div class="small mb-1">
+                        <span class="text-muted">Rate:</span>
+                        <strong>@(policy.Rate * 100)% per year</strong>
+                    </div>
+                    <div class="small mb-3">
+                        <span class="text-muted">Sum Insured:</span>
+                        <strong>Rs. @policy.MinSumInsured.ToString("N0") – @policy.MaxSumInsured.ToString("N0")</strong>
+                    </div>
+                    <a href="/Policy/Buy/@policy.PolicyID" class="btn btn-@color btn-sm w-100">
+                        Buy Now <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

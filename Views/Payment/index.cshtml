@@ -1,0 +1,82 @@
+@{ ViewData["Title"] = "Payments"; }
+
+<h4 class="fw-bold mb-4">Premium Payments</h4>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3">Make a Payment</h6>
+
+                <form method="post" action="/Payment/Pay">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Policy</label>
+                        <select name="CPID" class="form-select" required>
+                            <option value="">-- Choose a policy --</option>
+                            @foreach (var policy in ViewBag.UnpaidPolicies)
+                            {
+                                <option value="@policy.CPID">
+                                    @policy.Policy.Name – Rs. @policy.PremiumAmount.ToString("N2")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (Rs.)</label>
+                        <input type="number" name="Amount" class="form-control" step="0.01" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Payment Method</label>
+                        <select name="PaymentMethod" class="form-select">
+                            <option value="Card">Credit / Debit Card</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-credit-card me-1"></i> Pay Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Payment History</h6>
+                @if (ViewBag.PaymentHistory.Count == 0)
+                {
+                    <p class="text-muted">No payments yet.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Policy</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in ViewBag.PaymentHistory)
+                            {
+                                <tr>
+                                    <td class="small">@p.CustomerPolicy.Policy.Name</td>
+                                    <td>Rs. @p.Amount.ToString("N2")</td>
+                                    <td class="small">@p.PaymentMethod</td>
+                                    <td class="small">@p.PaymentDate.ToString("dd MMM yyyy")</td>
+                                    <td><span class="badge bg-success">@p.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
